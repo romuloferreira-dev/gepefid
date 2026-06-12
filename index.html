@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diretório GEPEFID</title>
+    <!-- Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ícones -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        // Configuração de cores personalizadas baseadas no logo do GEPEFID
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gepefid-blue': '#003b83', // Azul escuro do corpo do boneco/texto
+                        'gepefid-teal': '#47b1a2', // Verde-água da cabeça do boneco
+                        'gepefid-bg': '#f8fafc'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos adicionais suaves */
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gepefid-bg min-h-screen flex flex-col text-gray-800">
+
+    <!-- Cabeçalho -->
+    <header class="bg-gepefid-blue text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-8">
+            <div class="flex items-center gap-4 justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-wide">DIRETÓRIO GEPEFID</h1>
+                    <p class="text-gepefid-teal mt-1 text-sm md:text-base">
+                        Aqui você encontra as atividades elaboradas pelo grupo, como publicações, atividades, encontros etc.
+                    </p>
+                </div>
+                <button id="btn-logout" onclick="logout()" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full">
+        
+        <!-- VISÃO PÚBLICA -->
+        <section id="view-public" class="fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-700">Atividades e Publicações Recentes</h2>
+                <div class="relative">
+                    <select id="filter-type" onchange="renderPublicList()" class="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:border-gepefid-teal shadow-sm">
+                        <option value="all">Todas as Categorias</option>
+                        <option value="Artigo">Artigos Científicos</option>
+                        <option value="Encontro">Encontros</option>
+                        <option value="Atividade">Outras Atividades</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                        <i class="fa-solid fa-chevron-down text-sm"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grid de Cards -->
+            <div id="public-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Os cards serão injetados aqui via JavaScript -->
+            </div>
+        </section>
+
+        <!-- PAINEL ADMINISTRATIVO -->
+        <section id="view-admin" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Formulário de Cadastro -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-bold text-gepefid-blue mb-4">Cadastrar Nova Atividade</h2>
+                    <form id="add-form" onsubmit="addActivity(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Atividade *</label>
+                            <select id="input-type" required class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-gepefid-teal focus:border-transparent outline-none">
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="Artigo">Artigo Científico</option>
+                                <option value="Encontro">Encontro / Reunião</option>
+                                <option value="Atividade">Atividade / Projeto</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Título / Nome *</label>
+                            <input type="text" id="input-title" required placeholder="Ex: Efeitos do Treinamento..." class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-gepefid-teal focus:border-transparent outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Link de Acesso (URL)</label>
+                            <input type="url" id="input-link" placeholder="https://..." class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-gepefid-teal focus:border-transparent outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Descrição Curta *</label>
+                            <textarea id="input-desc" required rows="3" placeholder="Breve resumo da publicação ou atividade..." class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-gepefid-teal focus:border-transparent outline-none resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="w-full bg-gepefid-teal hover:bg-teal-600 text-white font-bold py-2 px-4 rounded transition-colors shadow-md flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Publicar no Diretório
+                    </button>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEdit()" class="hidden w-full bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded transition-colors shadow-md mt-2 flex justify-center items-center gap-2">
+                        Cancelar Edição
+                    </button>
+                </form>
+            </div>
+
+            <!-- Lista de Gerenciamento -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-700 mb-4">Gerenciar Publicações</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Linhas da tabela serão injetadas via JS -->
+                            </tbody>
+                        </table>
+                        <div id="empty-admin-state" class="hidden text-center py-8 text-gray-500">
+                            Nenhuma atividade cadastrada ainda.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+</main>
+
+<footer class="bg-gray-800 text-gray-300 py-6 text-center text-sm relative">
+    <p>&copy; 2024 Grupo de Estudo e Pesquisa em Exercício Físico & Doenças Crônicas Não Transmissíveis (GEPEFID).</p>
+    <p class="mt-1">PPGEF/UFSC - Florianópolis/SC</p>
+    <!-- Cadeado escondido no canto inferior direito -->
+    <button onclick="openLogin()" class="absolute bottom-4 right-4 text-gray-700 hover:text-gray-400 opacity-20 hover:opacity-100 transition-opacity" title="Acesso Reservado">
+        <i class="fa-solid fa-lock"></i>
+    </button>
+</footer>
+
+<!-- Toast de Notificação -->
+<div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50">
+    <i class="fa-solid fa-check-circle"></i>
+    <span id="toast-msg">Ação realizada!</span>
+</div>
+
+<!-- Modal de Login -->
+<div id="login-modal" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center z-50 fade-in">
+    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-sm">
+        <h3 class="text-2xl font-bold mb-6 text-gepefid-blue text-center">Acesso Restrito</h3>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Login</label>
+                <input type="text" id="login-user" class="w-full border border-gray-300 p-2.5 rounded-md outline-none focus:ring-2 focus:ring-gepefid-blue" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                <input type="password" id="login-pass" class="w-full border border-gray-300 p-2.5 rounded-md outline-none focus:ring-2 focus:ring-gepefid-blue" required>
+            </div>
+            <p id="login-error" class="text-red-500 text-sm hidden">Login ou senha incorretos!</p>
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeLogin()" class="px-4 py-2 font-medium text-gray-600 hover:bg-gray-100 rounded-md transition-colors">Cancelar</button>
+                <button type="submit" class="px-4 py-2 bg-gepefid-blue text-white font-medium rounded-md hover:bg-blue-800 transition-colors">Entrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript para Lógica da Aplicação -->
+<script type="module">
+    // Importando as ferramentas do Firebase (Banco de Dados em Nuvem)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let editingId = null;
+    let activities = [];
+    let currentUser = null;
+
+    // Configuração do Banco de Dados
+    let firebaseConfig;
+    if (typeof __firebase_config !== 'undefined') {
+        // Usa o banco de dados provisório do nosso ambiente de teste
+        firebaseConfig = JSON.parse(__firebase_config);
+    } else {
+        // ATENÇÃO: Quando for subir no GitHub Pages, você precisará criar um projeto 
+        // no Firebase (é de graça), pegar suas credenciais e colar aqui!
+        firebaseConfig = {
+            apiKey: "SUA_API_KEY_AQUI",
+            authDomain: "seu-projeto.firebaseapp.com",
+            projectId: "seu-projeto",
+            storageBucket: "seu-projeto.appspot.com",
+            messagingSenderId: "123456",
+            appId: "1:123456:web:abcdef"
+        };
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gepefid-diretorio-v1';
+
+    // Autenticação Inicial Silenciosa para permitir leitura/escrita no banco
+    const initAuth = async () => {
+        try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        } catch (error) {
+            console.error("Erro de conexão:", error);
+        }
+    };
+    initAuth();
+
+    // Quando conectar ao banco, puxa os dados em tempo real
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+            setupRealtimeListener();
+        }
+    });
+
+    // Função que "escuta" o banco de dados 24h por dia
+    function setupRealtimeListener() {
+        if (!currentUser) return;
+        const activitiesRef = collection(db, 'artifacts', appId, 'public', 'data', 'atividades');
+        
+        onSnapshot(activitiesRef, (snapshot) => {
+            activities = [];
+            snapshot.forEach((doc) => {
+                activities.push({ id: doc.id, ...doc.data() });
+            });
+            
+            // Ordenar do mais recente para o mais antigo
+            activities.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            
+            renderPublicList();
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+                renderAdminList();
+            }
+        }, (error) => {
+            console.error("Erro ao buscar dados:", error);
+            showToast("Erro ao carregar do banco de dados", "bg-red-500");
+        });
+    }
+
+    // Cores e Ícones por tipo para os Cards
+    const typeConfig = {
+        'Artigo': { color: 'bg-blue-100 text-blue-800', icon: 'fa-file-lines' },
+        'Encontro': { color: 'bg-green-100 text-green-800', icon: 'fa-calendar-check' },
+        'Atividade': { color: 'bg-purple-100 text-purple-800', icon: 'fa-clipboard-list' }
+    };
+
+    // Lógica de Autenticação Visual do Painel
+    window.openLogin = function() {
+        document.getElementById('login-modal').classList.remove('hidden');
+    };
+
+    window.closeLogin = function() {
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('login-user').value = '';
+        document.getElementById('login-pass').value = '';
+    };
+
+    window.handleLogin = function(e) {
+        e.preventDefault();
+        const user = document.getElementById('login-user').value;
+        const pass = document.getElementById('login-pass').value;
+
+        if (user === 'GEPEFID' && pass === 'GEPEFID321') {
+            window.closeLogin();
+            showAdminView();
+            showToast('Bem-vindo ao Painel Administrativo!');
+        } else {
+            document.getElementById('login-error').classList.remove('hidden');
+        }
+    };
+
+    function showAdminView() {
+        document.getElementById('view-public').classList.add('hidden');
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.remove('hidden');
+        renderAdminList();
+    }
+
+    window.logout = function() {
+        document.getElementById('view-admin').classList.add('hidden');
+        document.getElementById('btn-logout').classList.add('hidden');
+        document.getElementById('view-public').classList.remove('hidden');
+        window.cancelEdit();
+        renderPublicList();
+        showToast('Sessão encerrada.', 'bg-gray-800');
+    };
+
+    // Renderizar Visão Pública
+    window.renderPublicList = function() {
+        const container = document.getElementById('public-list');
+        const filterValue = document.getElementById('filter-type').value;
+        container.innerHTML = '';
+
+        const filteredActivities = filterValue === 'all' 
+            ? activities 
+            : activities.filter(a => a.type === filterValue);
+
+        if (filteredActivities.length === 0) {
+            container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500">
+                Nenhuma atividade encontrada ou carregando banco de dados...
+            </div>`;
+            return;
+        }
+
+        filteredActivities.forEach(act => {
+            const config = typeConfig[act.type] || typeConfig['Atividade'];
+            
+            let linkBtn = '';
+            if(act.link) {
+                linkBtn = `<a href="${act.link}" target="_blank" class="inline-flex items-center text-sm font-semibold text-gepefid-blue hover:text-gepefid-teal transition-colors mt-4">
+                    Acessar Link <i class="fa-solid fa-arrow-right-long ml-1"></i>
+                </a>`;
+            }
+
+            const card = `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow flex flex-col h-full fade-in">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="${config.color} text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid ${config.icon}"></i> ${act.type}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">${act.title}</h3>
+                    <p class="text-gray-600 text-sm flex-grow line-clamp-3">${act.desc}</p>
+                    ${linkBtn}
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+    };
+
+    // Renderizar Tabela do Admin
+    function renderAdminList() {
+        const tbody = document.getElementById('admin-table-body');
+        const emptyState = document.getElementById('empty-admin-state');
+        tbody.innerHTML = '';
+
+        if (activities.length === 0) {
+            emptyState.classList.remove('hidden');
+        } else {
+            emptyState.classList.add('hidden');
+            activities.forEach(act => {
+                const config = typeConfig[act.type] || typeConfig['Atividade'];
+                const row = `
+                    <tr class="fade-in">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900 truncate max-w-[200px] sm:max-w-[300px]" title="${act.title}">${act.title}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="${config.color} px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                                ${act.type}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="window.startEdit('${act.id}')" class="text-blue-500 hover:text-blue-700 transition-colors mr-3" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="window.deleteActivity('${act.id}')" class="text-red-500 hover:text-red-700 transition-colors" title="Excluir">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+    }
+
+    // Edição
+    window.startEdit = function(id) {
+        const act = activities.find(a => a.id === id);
+        if(!act) return;
+
+        editingId = id;
+        document.getElementById('input-type').value = act.type;
+        document.getElementById('input-title').value = act.title;
+        document.getElementById('input-link').value = act.link;
+        document.getElementById('input-desc').value = act.desc;
+
+        const btnSubmit = document.getElementById('submit-btn');
+        btnSubmit.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar Alterações';
+        btnSubmit.classList.replace('bg-gepefid-teal', 'bg-blue-600');
+        btnSubmit.classList.replace('hover:bg-teal-600', 'hover:bg-blue-700');
+        
+        document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.cancelEdit = function() {
+        editingId = null;
+        document.getElementById('add-form').reset();
+        
+        const btnSubmit = document.getElementById('submit-btn');
+        btnSubmit.innerHTML = '<i class="fa-solid fa-plus"></i> Publicar no Diretório';
+        btnSubmit.classList.replace('bg-blue-600', 'bg-gepefid-teal');
+        btnSubmit.classList.replace('hover:bg-blue-700', 'hover:bg-teal-600');
+        
+        document.getElementById('cancel-edit-btn').classList.add('hidden');
+    };
+
+    // Adicionar / Atualizar no Firebase
+    window.addActivity = async function(e) {
+        e.preventDefault(); 
+        if (!currentUser) {
+            showToast('Conectando ao banco de dados... Aguarde', 'bg-yellow-500');
+            return;
+        }
+        
+        const type = document.getElementById('input-type').value;
+        const title = document.getElementById('input-title').value;
+        const link = document.getElementById('input-link').value;
+        const desc = document.getElementById('input-desc').value;
+
+        const activitiesRef = collection(db, 'artifacts', appId, 'public', 'data', 'atividades');
+
+        try {
+            if (editingId) {
+                const docRef = doc(activitiesRef, String(editingId));
+                await setDoc(docRef, { type, title, link, desc, updatedAt: Date.now() }, { merge: true });
+                showToast('Atividade atualizada!');
+                window.cancelEdit();
+            } else {
+                const newId = String(Date.now());
+                const docRef = doc(activitiesRef, newId);
+                await setDoc(docRef, { type, title, link, desc, createdAt: Date.now() });
+                document.getElementById('add-form').reset();
+                showToast('Atividade publicada com sucesso!');
+            }
+        } catch (error) {
+            console.error("Erro ao salvar:", error);
+            showToast('Erro ao salvar!', 'bg-red-500');
+        }
+    };
+
+    // Excluir do Firebase
+    window.deleteActivity = async function(id) {
+        if (!currentUser) return;
+        if(confirm("Tem certeza que deseja excluir esta atividade?")) {
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'atividades', String(id));
+                await deleteDoc(docRef);
+                if (editingId === id) window.cancelEdit();
+                showToast('Atividade removida.', 'bg-gray-800');
+            } catch (error) {
+                console.error("Erro ao excluir:", error);
+                showToast('Erro ao excluir!', 'bg-red-500');
+            }
+        }
+    };
+
+    // Alertas
+    function showToast(message, bgColorClass = 'bg-gepefid-teal') {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        
+        msgEl.textContent = message;
+        toast.className = `fixed bottom-4 right-4 text-white px-6 py-3 rounded shadow-lg transform transition-all duration-300 flex items-center gap-2 z-50 ${bgColorClass}`;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        
+        setTimeout(() => {
+            toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+    }
+
+    // Inicializa
+    window.onload = () => {
+        window.renderPublicList();
+    };
+
+</script>
+</body>
+</html>
